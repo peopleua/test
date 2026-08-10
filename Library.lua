@@ -1107,24 +1107,29 @@ function Library:GetCustomIcon(IconName: string): any
     return nil
 end
 
-function Library:GetCustomImage(Image: string): any
-    if not Image then
-        return ""
+function Library:GetCustomImage(Image: any): any
+    if not Image or Image == "" then
+        return {
+            Url = "",
+            Custom = false,
+        }
     end
 
     if tonumber(Image) then
         Image = string.format("rbxassetid://%s", tostring(Image))
     end
 
-    local CustomImage = typeof(Image) == "string" and (Image:match("rbxasset") or Image:match("roblox%.com/asset/%?id="))
-    if CustomImage then
+    if typeof(Image) == "string" then
         return {
             Url = Image,
             Custom = true,
         }
     end
 
-    return ""
+    return {
+        Url = "",
+        Custom = false,
+    }
 end
 
 function Library:Validate(Table: { [string]: any }, Template: { [string]: any }): { [string]: any }
@@ -2914,10 +2919,19 @@ do
 
         local Holder = New("TextButton", {
             BackgroundColor3 = ColorPicker.Value,
+            ClipsDescendants = true,
             Size = UDim2.fromOffset(18, 18),
             Text = "",
             Parent = ToggleLabel,
         })
+
+        table.insert(
+            Library.Corners,
+            New("UICorner", {
+                CornerRadius = UDim.new(0, Library.CornerRadius),
+                Parent = Holder,
+            })
+        )
 
         local HolderStroke = New("UIStroke", {
             Color = Library:GetDarkerColor(ColorPicker.Value),
@@ -2933,6 +2947,14 @@ do
             TileSize = UDim2.fromOffset(9, 9),
             Parent = Holder,
         })
+
+        table.insert(
+            Library.Corners,
+            New("UICorner", {
+                CornerRadius = UDim.new(0, Library.CornerRadius),
+                Parent = HolderTransparency,
+            })
+        )
 
         --// Color Menu \\--
         local ColorMenu = Library:AddContextMenu(
@@ -6678,11 +6700,23 @@ function Library:SetBackgroundImageEnabled(State: boolean)
     self:UpdateColorsUsingRegistry()
 end
 
-function Library:SetBackgroundImage(Image: string | number)
-    assert(typeof(Image) == "string" or typeof(Image) == "number", "Expected string/number for Image, got: " .. typeof(Image))
-    
-    self.Scheme.BackgroundImage = Library:GetCustomImage(Image).Url
-    self.Window.BackgroundImage.Image = Library:GetCustomImage(Image).Url
+function Library:SetBackgroundImage(Image: (string | number)?)
+    if Image == nil or Image == "" then
+        self.Scheme.BackgroundImage = ""
+        if self.Window and self.Window.BackgroundImage then
+            self.Window.BackgroundImage.Image = ""
+        end
+        self:UpdateColorsUsingRegistry()
+        return
+    end
+
+    local CustomImg = Library:GetCustomImage(Image)
+    local ImgUrl = typeof(CustomImg) == "table" and CustomImg.Url or ""
+
+    self.Scheme.BackgroundImage = ImgUrl
+    if self.Window and self.Window.BackgroundImage then
+        self.Window.BackgroundImage.Image = ImgUrl
+    end
     self:UpdateColorsUsingRegistry()
 end
 
