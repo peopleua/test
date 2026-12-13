@@ -6525,16 +6525,34 @@ do
             end
         end
 
+        local InSetMenuVisibility = false
         function KeyPicker:SetMenuVisibility(Visible: boolean)
             assert(typeof(Visible) == "boolean", "Visible must be a boolean")
 
-            KeyPicker.MenuVisible = Visible
-            KeyPicker:Update()
-
-            local KeybindMenu = Library.KeybindMenu
-            if KeybindMenu and KeybindMenu.SettingsOpen then
-                KeybindMenu:RefreshSettings()
+            if InSetMenuVisibility then
+                return
             end
+            InSetMenuVisibility = true
+
+            local Changed = KeyPicker.MenuVisible ~= Visible
+            KeyPicker.MenuVisible = Visible
+
+            if not Info.NoUI and KeybindsToggle.Loaded then
+                local ShouldShow = Visible
+                if KeyPicker.Mode == "Toggle" and ParentObj.Type == "Toggle" and ParentObj.Disabled then
+                    ShouldShow = false
+                end
+                KeybindsToggle:SetVisibility(ShouldShow)
+            end
+
+            if Changed then
+                local KeybindMenu = Library.KeybindMenu
+                if KeybindMenu and KeybindMenu.SettingsOpen then
+                    KeybindMenu:RefreshSettings()
+                end
+            end
+
+            InSetMenuVisibility = false
         end
 
         table.insert(KeyPicker.Connections, Picker.MouseButton1Click:Connect(function()
