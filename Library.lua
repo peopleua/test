@@ -355,7 +355,7 @@ local Library = {
     GlassTransparency = 0.16,
     GlowOptions = {
         Color = nil,
-        Intensity = 0.35,
+        Intensity = 1,
         Radius = 20,
     },
     ThemePresets = {
@@ -579,7 +579,7 @@ local Templates = {
         BackgroundImage = "",
         Glow = true,
         GlowColor = nil,
-        GlowIntensity = 0.35,
+        GlowIntensity = 1,
         GlowRadius = 20,
         GlassStyle = false,
         GlassTransparency = 0.16,
@@ -604,11 +604,11 @@ local Templates = {
         TabSwipeOffset = 26,
         TabSwipeFrom = "bottom",
         TabButtonsStyle = {
-            Gap = 4,
-            Padding = 6,
-            CornerRadius = 6,
+            Gap = 0,
+            Padding = 4,
+            CornerRadius = 4,
             Indicator = true,
-            IndicatorWidth = 3,
+            IndicatorWidth = 2,
             IndicatorHeight = 20,
         },
     },
@@ -3383,7 +3383,7 @@ function Library:AddOutline(Frame: GuiObject)
     })
     local ShadowStroke = New("UIStroke", {
         Color = "DarkColor",
-        Thickness = 1.5,
+        Thickness = 2,
         ZIndex = 1,
         Parent = Frame,
     })
@@ -15159,7 +15159,6 @@ function Library:CreateWindow(WindowInfo)
             })
         )
         local MainFrameOutline, MainFrameShadowOutline = Library:AddOutline(MainFrame)
-        MainFrameOutline.Thickness = 1.5
         local MainFrameGlassGradient = New("UIGradient", {
             Color = ColorSequence.new({
                 ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
@@ -15204,7 +15203,7 @@ function Library:CreateWindow(WindowInfo)
             Size = UDim2.new(1, InitialGlowRadius * 2, 1, InitialGlowRadius * 2),
             ZIndex = -1,
             Image = CustomImageManager.GetAsset("Glow"),
-            ImageTransparency = 1 - math.clamp(Library.GlowOptions.Intensity or 0.35, 0, 1),
+            ImageTransparency = 1 - math.clamp(Library.GlowOptions.Intensity or 1, 0, 1),
             ImageColor3 = function()
                 return Library.GlowOptions.Color or Library:GetBetterColor(Library.Scheme.AccentColor, -1)
             end,
@@ -15460,7 +15459,7 @@ function Library:CreateWindow(WindowInfo)
         if MoveIcon then
             Library:CreateIcon(MoveIcon, {
                 AnchorPoint = Vector2.new(1, 0.5),
-                ImageColor3 = "OutlineColor",
+                ImageColor3 = "AccentColor",
                 Position = UDim2.new(1, -10, 0.5, 0),
                 Size = UDim2.fromOffset(28, 28),
                 SizeConstraint = Enum.SizeConstraint.RelativeYY,
@@ -15708,7 +15707,7 @@ function Library:CreateWindow(WindowInfo)
             Glow.Visible = State
             Glow.Position = UDim2.fromOffset(-Radius, -Radius)
             Glow.Size = UDim2.new(1, Radius * 2, 1, Radius * 2)
-            Glow.ImageTransparency = 1 - math.clamp(Library.GlowOptions.Intensity or 0.35, 0, 1)
+            Glow.ImageTransparency = 1 - math.clamp(Library.GlowOptions.Intensity or 1, 0, 1)
             Glow.ImageColor3 = Library.GlowOptions.Color or Library:GetBetterColor(Library.Scheme.AccentColor, -1)
         end
     end
@@ -16148,7 +16147,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "AccentColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 38),
+                Size = UDim2.new(1, 0, 0, 40),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -16157,18 +16156,13 @@ function Library:CreateWindow(WindowInfo)
                 CornerRadius = UDim.new(0, TabButtonsStyle.CornerRadius),
                 Parent = TabButton,
             })
-            TabActiveStroke = New("UIStroke", {
-                Color = "AccentColor",
-                Thickness = 1,
-                Transparency = 1,
-                Parent = TabButton,
-            })
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
+                    BorderSizePixel = 0,
                     Position = UDim2.new(0, 0, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     ZIndex = 2,
@@ -17545,16 +17539,11 @@ function Library:CreateWindow(WindowInfo)
                 return
             end
 
-            if not ParentTab then
-                TweenService:Create(TabButton, Library.TweenInfo, {
-                    BackgroundTransparency = Hovering and 0.93 or 1,
-                }):Play()
-            end
             TweenService:Create(TabLabel, Library.TweenInfo, {
-                TextTransparency = Hovering and 0.2 or 0.5,
+                TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.2 or 0.5 })
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -17588,17 +17577,12 @@ function Library:CreateWindow(WindowInfo)
                 StrokeTween:Play()
             else
                 TweenService:Create(TabButton, Library.TweenInfo, {
-                    BackgroundTransparency = Active and 0.84 or 1,
+                    BackgroundTransparency = Active and 0.85 or 1,
                 }):Play()
-                if TabActiveStroke then
-                    TweenService:Create(TabActiveStroke, Library.TweenInfo, {
-                        Transparency = Active and 0.45 or 1,
-                    }):Play()
-                end
             end
             if TabIndicator then
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
-                    BackgroundTransparency = Active and 0 or 1,
+                    BackgroundTransparency = Active and 0.4 or 1,
                 }):Play()
             end
             TweenService:Create(TabLabel, Library.TweenInfo, {
@@ -17896,7 +17880,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "AccentColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 38),
+                Size = UDim2.new(1, 0, 0, 40),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -17905,18 +17889,13 @@ function Library:CreateWindow(WindowInfo)
                 CornerRadius = UDim.new(0, TabButtonsStyle.CornerRadius),
                 Parent = TabButton,
             })
-            TabActiveStroke = New("UIStroke", {
-                Color = "AccentColor",
-                Thickness = 1,
-                Transparency = 1,
-                Parent = TabButton,
-            })
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
+                    BorderSizePixel = 0,
                     Position = UDim2.new(0, 0, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     ZIndex = 2,
@@ -18137,14 +18116,11 @@ function Library:CreateWindow(WindowInfo)
                 return
             end
 
-            TweenService:Create(TabButton, Library.TweenInfo, {
-                BackgroundTransparency = Hovering and 0.93 or 1,
-            }):Play()
             TweenService:Create(TabLabel, Library.TweenInfo, {
-                TextTransparency = Hovering and 0.2 or 0.5,
+                TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.2 or 0.5 })
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -18158,17 +18134,12 @@ function Library:CreateWindow(WindowInfo)
             end
 
             TweenService:Create(TabButton, Library.TweenInfo, {
-                BackgroundTransparency = 0.84,
+                BackgroundTransparency = 0.85,
             }):Play()
-            if TabActiveStroke then
-                TweenService:Create(TabActiveStroke, Library.TweenInfo, {
-                    Transparency = 0.45,
-                }):Play()
-            end
 
             if TabIndicator then
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
-                    BackgroundTransparency = 0,
+                    BackgroundTransparency = 0.4,
                 }):Play()
             end
 
@@ -18310,7 +18281,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "AccentColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 38),
+                Size = UDim2.new(1, 0, 0, 40),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -18319,18 +18290,13 @@ function Library:CreateWindow(WindowInfo)
                 CornerRadius = UDim.new(0, TabButtonsStyle.CornerRadius),
                 Parent = TabButton,
             })
-            TabActiveStroke = New("UIStroke", {
-                Color = "AccentColor",
-                Thickness = 1,
-                Transparency = 1,
-                Parent = TabButton,
-            })
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
+                    BorderSizePixel = 0,
                     Position = UDim2.new(0, 0, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     ZIndex = 2,
@@ -18425,14 +18391,11 @@ function Library:CreateWindow(WindowInfo)
                 return
             end
 
-            TweenService:Create(TabButton, Library.TweenInfo, {
-                BackgroundTransparency = Hovering and 0.93 or 1,
-            }):Play()
             TweenService:Create(TabLabel, Library.TweenInfo, {
-                TextTransparency = Hovering and 0.2 or 0.5,
+                TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.2 or 0.5 })
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -18446,17 +18409,12 @@ function Library:CreateWindow(WindowInfo)
             end
 
             TweenService:Create(TabButton, Library.TweenInfo, {
-                BackgroundTransparency = 0.84,
+                BackgroundTransparency = 0.85,
             }):Play()
-            if TabActiveStroke then
-                TweenService:Create(TabActiveStroke, Library.TweenInfo, {
-                    Transparency = 0.45,
-                }):Play()
-            end
 
             if TabIndicator then
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
-                    BackgroundTransparency = 0,
+                    BackgroundTransparency = 0.4,
                 }):Play()
             end
 
